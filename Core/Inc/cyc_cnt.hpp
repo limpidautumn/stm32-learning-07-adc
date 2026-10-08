@@ -42,12 +42,22 @@ class CycCnt {
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
     DWT->CYCCNT = 0;
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+    last_ = 0;
   }
   static bool Enabled() { return (DWT->CTRL & DWT_CTRL_CYCCNTENA_Msk) != 0U; }
 
   static uint32_t Cyc(const uint32_t us) { return CycAt(us, SystemCoreClock); }
 
   static uint32_t Get() { return DWT->CYCCNT; }
+
+  // Cycles elapsed since the previous call.
+  static uint32_t Elapsed() {
+    const uint32_t now = Get();
+    const uint32_t elapsed = now - last_;
+    last_ = now;
+    return elapsed;
+  }
+
   static void Delay(const uint32_t cycles) {
     const uint32_t start = Get();
     while (Get() - start < cycles) continue;
@@ -57,6 +67,8 @@ class CycCnt {
   }
 
  private:
+  inline static uint32_t last_ = 0;
+
   static constexpr uint32_t kMaxClock = 72000000U;  // STM32F103 Max HCLK
   static constexpr uint32_t kMaxDelayUs =
       UsAt(SerialTick<uint32_t>::kHalf, kMaxClock);
