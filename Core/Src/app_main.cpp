@@ -1,5 +1,6 @@
 #include "app_main.hpp"
 
+#include "adc.hpp"
 #include "cyc_cnt.hpp"
 #include "iwdg.hpp"
 #include "pending.hpp"

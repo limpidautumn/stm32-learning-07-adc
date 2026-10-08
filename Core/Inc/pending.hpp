@@ -11,10 +11,9 @@
 
 namespace app {
 
-using Callback = etl::delegate<void()>;
-
 class Pending {
  public:
+  using Callback = etl::delegate<void()>;
   static void Push(const Callback& callback, const uint32_t delay_us = 0) {
     const InterruptGuard guard;  // Multiple interrupts may be producers.
     tasks_.push_back({callback, CycCnt::Get() + CycCnt::Cyc(delay_us)});
