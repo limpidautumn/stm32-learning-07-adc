@@ -20,24 +20,17 @@ Adc adc2(&hadc2);
 namespace {
 constexpr uint32_t kAdcMax = 0x0fffu;
 constexpr uint32_t kAdcVrefMv = 3300u;
-uint32_t pa5_value = 0;
-void TrigAdc() {
-  constexpr uint32_t kTrigDelayUs = 50000;  // 50ms
-  adc2.Start();
-  Pending::Push([]() { TrigAdc(); }, kTrigDelayUs);
-}
 void XmitValue() {
+  static constexpr uint32_t kXmitDelayUs = 50000;  // 50ms
   static uint8_t buf[255];
+  const uint32_t pa5_value = adc2.Value();
   const uint32_t pa5_voltage_mv = pa5_value * kAdcVrefMv / kAdcMax;
   const std::size_t len =
       snprintf(reinterpret_cast<char*>(buf), sizeof(buf),
                "%" PRIu32 ", %" PRIu32 ".%03" PRIu32 "V\n", pa5_value,
                pa5_voltage_mv / 1000, pa5_voltage_mv % 1000);
   HAL_UART_Transmit_IT(&huart2, buf, len);
-}
-void SaveValue() {
-  pa5_value = adc2.Value();
-  Pending::Push([]() { XmitValue(); });
+  Pending::Push([]() { XmitValue(); }, kXmitDelayUs);
 }
 }  // namespace
 
@@ -47,8 +40,8 @@ void Setup() {
   CycCnt::Enable();
   Adc::Setup();
 
-  adc2.SetCallback([]() { SaveValue(); });
-  TrigAdc();
+  adc2.Start();
+  XmitValue();
 }
 
 void Loop() {

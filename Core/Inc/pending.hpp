@@ -7,7 +7,7 @@
 
 #include "cyc_cnt.hpp"
 #include "interrupt_guard.hpp"
-#include "stm32f1xx.h"
+#include "main.h"
 
 namespace app {
 
