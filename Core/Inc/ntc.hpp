@@ -37,11 +37,10 @@ inline int32_t Ntc10kMillidegrees(const uint16_t code) {
   const uint32_t d = etl::clamp<uint32_t>(code, 1U, 4095U);
   const int32_t l = LnQ24(d) - LnQ24(4096U - d);  // ln(R/R25) in Q24
   static constexpr int32_t kC[6] = {1638483434, -1489899208, 98713476, -6397816,
-                                    502625,     -37770};  // mK in Q16
+                                    502625,     -37770};  // m°C in Q16
   int64_t y = kC[5];
   for (int i = 4; i >= 0; --i) y = ((y * l) >> 24) + kC[i];
-  return etl::clamp<int32_t>(static_cast<int32_t>((y + 32768) >> 16), -40000,
-                             105000);
+  return etl::clamp<int32_t>(static_cast<int32_t>(y >> 16), -40000, 105000);
 }
 
 }  // namespace app
