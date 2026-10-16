@@ -1,12 +1,5 @@
 # NTC
 
-<!--
-已知问题 (不需要再提醒):
-1. 应为最小化最大误差, 代码写最小二乘. 代码参数需调整, 还没改.
-2. 代码中写 p = ((p * u) >> 15) + kC[i], 未保证算术右移.
-3. 所有拟合参数都需要重新量化, 请忽略代码内的数值及注释.
--->
-
 [ntc.hpp](../Core/Inc/ntc.hpp) 求解一维非线性反演:
 
 $$
@@ -23,7 +16,7 @@ $$
 $$
 e(x) = \lfloor \log_2 x \rfloor = 31 - \texttt{clz}(x)\\
 x = 2^{e(x)} (1 + v(x)),\quad v(x) \in [0,1)\\
-u(x) = x \cdot 2^{15-e(x)} - 2^{15} = 2^{15} v(x),\quad u(x) \in \mathbb N
+u(x) = x \cdot 2^{11-e(x)} - 2^{11} = 2^{11} v(x),\quad u(x) \in \mathbb N
 $$
 
 其中, $\texttt{clz}(x)$ 表示 $x$ 在二进制下的前导零个数.
@@ -52,7 +45,7 @@ $$
 
 $$
 p_6 = c_6 \\
-p_k = \left\lfloor \frac{p_{k+1}u}{2^{15}} \right\rfloor + c_k,\quad k = 5,\dots,0 \\
+p_k = \left\lfloor \frac{p_{k+1}u}{2^{11}} \right\rfloor + c_k,\quad k = 5,\dots,0 \\
 H_c(u) \coloneqq p_0
 $$
 
@@ -69,8 +62,8 @@ NTC 电阻一端接地, 另一端接上拉电阻 $R_p = 10\,\mathrm{k\Omega}$ �
 设 NTC 的有效温度范围为 $\mathcal T$. 对每个 $T \in \mathcal T$, 令 $R(T)$ 表述 NTC 电阻, $D(T)$ 表示 12 位 ADC 输出码. $V_\text{REF}=V_\text{DD}$, $D(T) \in \{0,\dots,4095\}$.
 
 $$
-D = \text{clamp}( \left\lfloor 4096 \frac{R}{R + R_p} \right\rfloor,\ 0,\ 4095)\\
-\frac{R}{10\,\mathrm{k\Omega}} \approx \frac{D}{4096-D}
+D(T) = \text{clamp}( \left\lfloor 4096 \frac{R(T)}{R(T) + R_p} \right\rfloor,\ 0,\ 4095)\\
+\frac{R(T)}{10\,\mathrm{k\Omega}} \approx \frac{D(T)}{4096-D(T)}
 $$
 
 定义:
@@ -113,6 +106,6 @@ $$
 ## 注释
 上述过程是完整的. 为便于理解, 现作说明:
 - 除 $T$, $t$, $T_i$, $R$, $R_p$ 外, 文中数均为无量纲数. `Qn` 表示对应实数为该整数除以 $2^n$.
-- **LnQ24**: $u$ 是 $v$ 的 `Q15` 定点数. $c_k$ 是 `Q24` 定点数. 通过 minimax 准则选择 $c$, 使 $F_c$ 大绝对误差意义下逼近 $2^{24}\ln x$.
+- **LnQ24**: $u$ 是 $v$ 的 `Q11` 定点数. $c_k$ 是 `Q24` 定点数. 通过 minimax 准则选择 $c$, 使 $F_c$ 大绝对误差意义下逼近 $2^{24}\ln x$.
 - **分压模型**: $l \approx 2^{24} \ln(R/R_p)$.
 - **温度多项式**: $b_k$ 是无量纲 `Q16` 定点数. $F_b$ 的 $\text{clamp}$ 边界 $[-40000,105000]$ 是以 m°C 为单位的温度数值. 通过 minimax 准则选择 $b$, 使 $F_b$ 在最大绝对误差意义下逼近 $10^3 T / \mathrm{^\circ C}$.
