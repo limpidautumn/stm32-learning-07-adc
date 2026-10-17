@@ -71,7 +71,8 @@ $$
 $$
 \begin{aligned}
 d(T) &= \text{clamp}(D(T),\ 1,\ 4095)\\
-l(T) &= \texttt{LnQ24}(d(T)) - \texttt{LnQ24}(4096 - d(T))
+l(T) &= \texttt{LnQ24}(d(T)) - \texttt{LnQ24}(4096 - d(T))\\
+\rho(T_a,T_b) &= \left\lvert \frac{10^3 \cdot (T_a - T_b) / \mathrm{^\circ C}}{D(T_a) - D(T_b)} \right\rvert,\quad D(T_a) \neq D(T_b)
 \end{aligned}
 $$
 
@@ -84,12 +85,16 @@ F_b(T) = \text{clamp}(\left\lfloor \frac{H_b(l(T))}{2^{16}} \right\rfloor,\ -400
 $$
 
 $$
-\mathcal S = \{(T_i,R_i) \mid i=1,\dots,146 \}
+\mathcal S = \{(T_i,R_i) \mid i=1,\dots,n \},\quad n = 146
+$$
+
+$$
+\rho_i = \rho(T_{\max\{i-1,1\}}, T_{\min\{i+1,n\}})
 $$
 
 $$
 b = (b_0,\dots,b_5),\quad b_k \in \mathbb Z\\
-b = \arg \min_b \max_{1 \le i \le 146} \bigl\lvert F_b(T_i) - 10^3 T_i / \mathrm{^\circ C} \bigr\rvert
+b = \arg \min_b \max_{1 \le i \le n} \frac{1}{\rho_i} \bigl\lvert F_b(T_i) - 10^3 \frac{T_i}{\mathrm{^\circ C}} \bigr\rvert
 $$
 
 $$
@@ -106,6 +111,6 @@ $$
 ## 注释
 上述过程是完整的. 为便于理解, 现作说明:
 - 除 $T$, $t$, $T_i$, $R$, $R_p$ 外, 文中数均为无量纲数. `Qn` 表示对应实数为该整数除以 $2^n$.
-- **LnQ24**: $u$ 是 $v$ 的 `Q11` 定点数. $c_k$ 是 `Q24` 定点数. 通过 minimax 准则选择 $c$, 使 $F_c$ 大绝对误差意义下逼近 $2^{24}\ln x$.
-- **分压模型**: $l \approx 2^{24} \ln(R/R_p)$.
-- **温度多项式**: $b_k$ 是无量纲 `Q16` 定点数. $F_b$ 的 $\text{clamp}$ 边界 $[-40000,105000]$ 是以 m°C 为单位的温度数值. 通过 minimax 准则选择 $b$, 使 $F_b$ 在最大绝对误差意义下逼近 $10^3 T / \mathrm{^\circ C}$.
+- **LnQ24**: $u$ 是 $v$ 的 `Q11` 定点数. $c_k$ 是 `Q24` 定点数. 通过 minimax 准则选择 $c$, 使 $F_c$ 在最大绝对误差意义下逼近 $2^{24}\ln x$.
+- **分压模型**: $l \approx 2^{24} \ln(R/R_p)$. $\rho$ 以 m°C/LSB 为单位, 近似于 ADC 在某温度区间内的分辨率.
+- **温度多项式**: $b_k$ 是无量纲 `Q16` 定点数. $F_b$ 的 $\text{clamp}$ 边界 $[-40000,105000]$ 以 m°C 为单位. 通过加权 minimax 准则选择 $b$, 使 $F_b$ 对 $T / \mathrm{m ^\circ C}$ 的最大等效 LSB 误差最小.
