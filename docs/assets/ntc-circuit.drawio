@@ -1,0 +1,44 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="tNBLXBiPwzY724R_2S3S">
+    <mxGraphModel dx="1414" dy="779" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="eL9mQhGbooXLJNNPaxjN-23" edge="1" parent="1" source="eL9mQhGbooXLJNNPaxjN-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;libavoidRouting=1;endArrow=none;endFill=0;curved=0;">
+          <mxGeometry relative="1" x="-0.5" as="geometry">
+            <Array as="points">
+              <mxPoint x="220" y="350" />
+            </Array>
+            <mxPoint x="240" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eL9mQhGbooXLJNNPaxjN-1" parent="1" style="pointerEvents=1;verticalLabelPosition=top;shadow=0;dashed=0;align=center;html=1;verticalAlign=bottom;shape=mxgraph.electrical.resistors.resistor_2;rotation=-90;fontSize=20;labelPosition=center;" value="10kΩ" vertex="1">
+          <mxGeometry height="20" width="100" x="170" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="eL9mQhGbooXLJNNPaxjN-3" parent="1" style="verticalLabelPosition=top;verticalAlign=bottom;shape=mxgraph.electrical.signal_sources.vdd;shadow=0;dashed=0;align=center;strokeWidth=1;fontSize=24;html=1;flipV=1;legacyAnchorPoints=0;" value="V&lt;sub&gt;dd&lt;/sub&gt;" vertex="1">
+          <mxGeometry height="40" width="60" x="190" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="eL9mQhGbooXLJNNPaxjN-4" parent="1" style="pointerEvents=1;verticalLabelPosition=bottom;shadow=0;dashed=0;align=center;html=1;verticalAlign=top;shape=mxgraph.electrical.signal_sources.vss2;fontSize=24;flipV=1;legacyAnchorPoints=0;" value="V&lt;sub&gt;ss&lt;/sub&gt;" vertex="1">
+          <mxGeometry height="40" width="60" x="190" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="eL9mQhGbooXLJNNPaxjN-24" edge="1" parent="1" source="eL9mQhGbooXLJNNPaxjN-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;exitPerimeter=0;endArrow=none;endFill=0;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="220" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eL9mQhGbooXLJNNPaxjN-6" parent="1" style="pointerEvents=1;verticalLabelPosition=top;shadow=0;dashed=0;align=center;html=1;verticalAlign=bottom;shape=mxgraph.electrical.resistors.variable_resistor_2;rotation=-90;labelPosition=center;fontSize=20;" value="&lt;div&gt;R25=10kΩ&lt;/div&gt;&lt;div&gt;B=3950K&lt;/div&gt;" vertex="1">
+          <mxGeometry height="60" width="100" x="170" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="eL9mQhGbooXLJNNPaxjN-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=20;" value="To 12-bit ADC" vertex="1">
+          <mxGeometry height="30" width="130" x="260" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="eL9mQhGbooXLJNNPaxjN-21" edge="1" parent="1" style="endArrow=none;html=1;strokeWidth=1;rounded=0;" value="">
+          <mxGeometry relative="1" width="100" as="geometry">
+            <mxPoint x="240" y="350" as="sourcePoint" />
+            <mxPoint x="390" y="350" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
