@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <vector>
 
+#include "params.hpp"
+
 // -----------------------------------------------------------------------------
 // This header file provides the definitions for poly_ln::kC and poly_temp::kC,
 // serving as an interface between the curve-fitting algorithms and ntc.hpp.
@@ -14,13 +16,13 @@
 namespace app::ntc_coeff {
 
 namespace poly_ln {
-extern std::vector<std::int32_t> kC;  // Guaranteed to have a fixed length
-extern std::size_t kNumTerms;  // Guaranteed to remain consistent with kC.size()
+inline std::vector<std::int32_t> kC;
+constexpr std::size_t kNumTerms = params::kLnNTerms;
 }  // namespace poly_ln
 
 namespace poly_temp {
-extern std::vector<std::int32_t> kC;  // Same as above
-extern std::size_t kNumTerms;         // Same as above
+inline std::vector<std::int32_t> kC;
+constexpr std::size_t kNumTerms = params::kTempNTerms;
 }  // namespace poly_temp
 
 }  // namespace app::ntc_coeff

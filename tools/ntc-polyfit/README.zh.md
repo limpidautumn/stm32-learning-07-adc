@@ -13,3 +13,12 @@ TODO
 ```
 TODO
 ```
+
+## 用法
+
+返回项目 `stm32-learning-07-adc` 根目录后执行
+
+```bash
+./scripts/fit_ntc.sh        # Release mode
+./scripts/fit_ntc.sh Debug  # Debug mode
+```

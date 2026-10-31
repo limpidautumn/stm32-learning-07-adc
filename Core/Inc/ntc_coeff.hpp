@@ -11,12 +11,12 @@ namespace app::ntc_coeff {
 
 namespace poly_ln {
 inline constexpr std::size_t kNumTerms = 7U;
-inline constexpr std::uint32_t kC[kNumTerms] = {0, 0, 0, 0, 0, 0, 0};
+inline constexpr std::int32_t kC[kNumTerms] = {0, 0, 0, 0, 0, 0, 0};
 }  // namespace poly_ln
 
 namespace poly_temp {
 inline constexpr std::size_t kNumTerms = 6U;
-inline constexpr std::uint32_t kC[kNumTerms] = {0, 0, 0, 0, 0, 0};
+inline constexpr std::int32_t kC[kNumTerms] = {0, 0, 0, 0, 0, 0};
 }  // namespace poly_temp
 
 }  // namespace app::ntc_coeff
