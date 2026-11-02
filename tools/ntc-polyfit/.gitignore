@@ -1,3 +1,5 @@
+# --- C/C++ ---
+
 # Prerequisites
 *.d
 
@@ -67,6 +69,10 @@ vcpkg_installed/
 Testing/
 .cache/
 
-# ntc-polyfit
+# --- Tool: ntc-polyfit ---
+
+# Fitted parameter results, error analysis, and visual charts
 result/
+
+# ntc.hpp: Copied from the main project before running
 include/ntc.hpp

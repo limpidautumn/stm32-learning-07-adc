@@ -1,8 +1,9 @@
+#include <algorithm>
 #include <iostream>
+#include <random>
 
+#include "de.hpp"
+#include "fit.hpp"
 #include "ntc.hpp"
 
-signed main() {
-  std::cout << "Hello, world!" << std::endl;
-  return 0;
-}
+signed main() { return 0; }

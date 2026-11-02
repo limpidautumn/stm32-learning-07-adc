@@ -3,7 +3,15 @@ project(ntc-polyfit VERSION 0.1.0 LANGUAGES CXX)
 
 # Only GCC and Clang are supported.
 if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  message(FATAL_ERROR "Unsupported compiler: ${CMAKE_CXX_COMPILER_ID}. Use GCC or Clang.")
+  message(
+    FATAL_ERROR
+    "Unsupported compiler: ${CMAKE_CXX_COMPILER_ID}. Use GCC or Clang."
+  )
+endif()
+
+# Warn when GCC is used; Clang is preferred.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+  message(WARNING "GCC detected. Clang is recommended.")
 endif()
 
 # Disable compiler-specific extensions.
@@ -19,6 +27,9 @@ endif()
 
 # Threads for std::thread.
 find_package(Threads REQUIRED)
+
+# OpenMP for omp pragmas.
+find_package(OpenMP REQUIRED)
 
 # Fetch ETL.
 include(FetchContent)
@@ -51,10 +62,16 @@ target_compile_definitions(
 target_compile_options(
   ${PROJECT_NAME}
   PRIVATE
+    # General: Enable overflow wrap-around.
+    -fwrapv
+    # General: Allow value-changing FP optimizations. Breaks IEEE-754 semantics.
+    -ffast-math
     # General: Enable warnings.
     "-Wall;-Wextra;-pedantic-errors"
     # Debug: strict warnings + ASan/UBSan.
     "$<$<CONFIG:Debug>:-Og;-Werror;-fno-omit-frame-pointer;-fsanitize=address,undefined;-fno-sanitize-recover=all>"
+    # Release: enable host SIMD (non-portable).
+    "$<$<CONFIG:Release>:-O3;-march=native>"
 )
 
 # Link options.
@@ -66,4 +83,7 @@ target_link_options(
 )
 
 # Link dependencies.
-target_link_libraries(${PROJECT_NAME} PRIVATE etl::etl Threads::Threads)
+target_link_libraries(
+  ${PROJECT_NAME}
+  PRIVATE etl::etl Threads::Threads OpenMP::OpenMP_CXX
+)

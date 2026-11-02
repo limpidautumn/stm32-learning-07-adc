@@ -1,17 +1,28 @@
 #!/bin/bash
+# Build and run ntc-polyfit; prefer clang++ if available.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 build_type="${1:-Release}"
 
+# Paths
 ntc_hpp_path="Core/Inc/ntc.hpp"
 tool_dir="tools/ntc-polyfit"
 build_dir="${tool_dir}/build"
 exec_file_path="${build_dir}/ntc-polyfit"
 
+# Sync header into tool include dir
 cp "${ntc_hpp_path}" "${tool_dir}/include/ntc.hpp"
 
-cmake -S "${tool_dir}" -B "${build_dir}" -DCMAKE_BUILD_TYPE="${build_type}"
-cmake --build "${build_dir}"
+# Prefer clang++; otherwise use CMake defaults
+cc_args=()
+if command -v clang++ >/dev/null; then
+  cc_args=(-DCMAKE_CXX_COMPILER=clang++)
+fi
 
+# Configure and build
+cmake -S "${tool_dir}" -B "${build_dir}" -DCMAKE_BUILD_TYPE="${build_type}" "${cc_args[@]}"
+cmake --build "${build_dir}" --parallel
+
+# Run
 "${exec_file_path}"

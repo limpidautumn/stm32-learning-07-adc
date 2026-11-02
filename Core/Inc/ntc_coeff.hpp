@@ -9,14 +9,16 @@
 
 namespace app::ntc_coeff {
 
-namespace poly_ln {
-inline constexpr std::size_t kNumTerms = 7U;
-inline constexpr std::int32_t kC[kNumTerms] = {0, 0, 0, 0, 0, 0, 0};
-}  // namespace poly_ln
+struct Coeffs {
+  static constexpr std::size_t kLnTerms = 7U;
+  static constexpr std::size_t kTempTerms = 6U;
+  std::int32_t ln[kLnTerms];
+  std::int32_t temp[kTempTerms];
+};
 
-namespace poly_temp {
-inline constexpr std::size_t kNumTerms = 6U;
-inline constexpr std::int32_t kC[kNumTerms] = {0, 0, 0, 0, 0, 0};
-}  // namespace poly_temp
+inline constexpr Coeffs kCoeffs = {
+    {0, 0, 0, 0, 0, 0, 0},
+    {0, 0, 0, 0, 0, 0},
+};
 
 }  // namespace app::ntc_coeff
