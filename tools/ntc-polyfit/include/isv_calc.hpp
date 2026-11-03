@@ -7,18 +7,12 @@
 
 namespace isv_calc {
 
-class IdealSampleValue {
- public:
-  static constexpr std::size_t kSize = 4096;
+// Loads the NTC temperature-resistance table from `file_path` and precomputes
+// ideal temperatures for all 4096 ADC codes.
+void LoadIsvLookup(const std::filesystem::path& file_path);
 
-  explicit IdealSampleValue(const std::filesystem::path& file_path);
-
-  std::int32_t operator[](std::uint16_t code) const noexcept {
-    return isv_table_[code];
-  }
-
- private:
-  std::array<std::int32_t, kSize> isv_table_;
-};
+// Returns the ideal temperature in m°C for 12-bit ADC `code`.
+// Must be called after a successful LoadIsvLookup().
+std::int32_t IdealSampleValues(std::uint16_t code) noexcept;
 
 }  // namespace isv_calc
