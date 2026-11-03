@@ -42,7 +42,8 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(etl)
 
 # Executable targets, source files, and include directories.
-add_executable(${PROJECT_NAME} src/main.cpp)
+add_executable(${PROJECT_NAME})
+target_sources(${PROJECT_NAME} PRIVATE src/main.cpp src/isv_calc.cpp)
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
 # Require C++17.

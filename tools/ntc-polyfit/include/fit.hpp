@@ -1,7 +1,9 @@
 #pragma once
 
-#include <thread>
+#include "ntc_coeff.hpp"
 
-#include "ntc.hpp"
+namespace fit {
 
-namespace fit {}  // namespace fit
+void FitLn(app::ntc_coeff::Coeffs&);
+
+}  // namespace fit

@@ -1,0 +1,68 @@
+#include "isv_calc.hpp"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <stdexcept>
+#include <vector>
+
+namespace isv_calc {
+
+namespace {
+
+constexpr double kPullUp = 1e4;  // 10kΩ pull-up
+
+struct Row {
+  double t;     // temperature in °C
+  double ln_r;  // ln(resistance) in ln(Ω)
+};
+bool operator<(const Row& a, const Row& b) { return a.ln_r < b.ln_r; }
+
+double Interpolate(const std::vector<Row>& table, double ln_r) {
+  Row ip{0, ln_r};  // The row requiring interpolation
+  const auto it = std::lower_bound(table.begin(), table.end(), ip);
+  if (it == table.begin()) return table.front().t;
+  if (it == table.end()) return table.back().t;
+  const Row& hi = *it;  // The first row greater than or equal to `ip`
+  const Row& lo = *std::prev(it);  // The first row less than `ip`
+  const double alpha = (ip.ln_r - lo.ln_r) / (hi.ln_r - lo.ln_r);  // in (0,1]
+  ip.t = lo.t + alpha * (hi.t - lo.t);
+  return ip.t;
+}
+
+}  // namespace
+
+IdealSampleValue::IdealSampleValue(const std::filesystem::path& file_path) {
+  // Read the temperature-resistance table for the NTC thermistor from a file.
+  auto table = [&]() {
+    std::vector<Row> tbl;
+
+    std::ifstream ifs(file_path);
+    if (!ifs) throw std::runtime_error("cannot open: " + file_path.string());
+
+    std::string hdr;
+    if (!std::getline(ifs, hdr)) throw std::runtime_error("missing header");
+
+    double t, r;
+    char c;
+    while (ifs >> t >> c >> r) tbl.push_back({t, std::log(r)});
+    if (!ifs.eof()) throw std::runtime_error("malformed table");
+    if (tbl.empty()) throw std::runtime_error("empty table");
+    return tbl;
+  }();
+
+  // Sort to enable binary search.
+  std::sort(table.begin(), table.end());
+
+  for (std::uint16_t code = 0; code < kSize; ++code) {
+    const double d = std::clamp<double>(code, 1, kSize - 1);
+    // a = d / 4096, a in (0,1), a = R / (R + 10k).
+    const double ln_r = std::log(kPullUp * d / (kSize - d));
+    isv_table_[code] = Interpolate(table, ln_r);
+  }
+}
+
+}  // namespace isv_calc

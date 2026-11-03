@@ -81,7 +81,16 @@ TODO
 
 ## 用法
 
+### 安装依赖
+
 依赖 Clang 及对应版本的 `libomp-dev`。
+
+### 参数配置
+
+1. 在 [`include/ntc_coeff.hpp`](./include/ntc_coeff.hpp) 中配置多项式项数
+2. 在 [`include/presets.hpp`](./include/presets.hpp) 中配置差分进化相关参数
+
+### 构建与运行
 
 返回项目 `stm32-learning-07-adc` 根目录后执行
 

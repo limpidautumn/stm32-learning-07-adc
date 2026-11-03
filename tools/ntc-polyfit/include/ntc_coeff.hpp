@@ -3,8 +3,6 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "params.hpp"
-
 // -----------------------------------------------------------------------------
 // This header file provides the definitions for coeffs, serving as an interface
 // between the curve-fitting algorithms and ntc.hpp. Its implementation differs
@@ -15,8 +13,8 @@
 namespace app::ntc_coeff {
 
 struct Coeffs {
-  static constexpr std::size_t kLnTerms = params::kLnTerms;
-  static constexpr std::size_t kTempTerms = params::kTempTerms;
+  static constexpr std::size_t kLnTerms = 7;
+  static constexpr std::size_t kTempTerms = 6;
   std::int32_t ln[kLnTerms];
   std::int32_t temp[kTempTerms];
 };
