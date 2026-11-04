@@ -73,6 +73,10 @@ target_compile_options(
     "$<$<CONFIG:Debug>:-Og;-Werror;-fno-omit-frame-pointer;-fsanitize=address,undefined;-fno-sanitize-recover=all>"
     # Release: enable host SIMD (non-portable).
     "$<$<CONFIG:Release>:-O3;-march=native>"
+    # Release, GCC: Report unvectorized loops.
+    "$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:GNU>>:-fopt-info-vec-missed>"
+    # Release, Clang: Report unvectorized loops.
+    "$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:Clang>>:-Rpass-missed=loop-vectorize;-Rpass-analysis=loop-vectorize>"
 )
 
 # Link options.

@@ -4,6 +4,6 @@
 
 namespace fit {
 
-void FitLn(app::ntc_coeff::Coeffs&);
+app::ntc_coeff::Coeffs Fit();
 
 }  // namespace fit
