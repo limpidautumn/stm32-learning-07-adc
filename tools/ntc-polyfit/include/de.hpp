@@ -164,7 +164,7 @@ class DifferentialEvolution {
       const auto r_u32 = static_cast<std::uint32_t>(r);
       const auto d = r_u32 - l_u32 + 1u;
       const auto res_u32 = d == 0 ? RandU32() : RandU32(d);
-      return internal::BitCast<std::int32_t>(res_u32);
+      return internal::BitCast<std::int32_t>(l_u32 + res_u32);
     }
 
     void FillBuf() {
