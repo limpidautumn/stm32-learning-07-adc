@@ -36,7 +36,7 @@ class FitTemp : public Preset {
   explicit FitTemp(const de::Gene* ln_coeffs);
 
   // The evaluation function used to calculate the maximum error.
-  double operator()(const de::Gene* ln_coeffs) const;
+  double operator()(const de::Gene* temp_coeffs) const;
 
   // Initial ranges for each dimension of the population.
   std::vector<std::array<de::Gene, 2>> InitRange() const;

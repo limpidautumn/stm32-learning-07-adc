@@ -26,4 +26,4 @@ cmake -S "${tool_dir}" -B "${build_dir}" -DCMAKE_BUILD_TYPE="${build_type}" "${c
 cmake --build "${build_dir}" --parallel
 
 # Run
-"${exec_file_path}" "${ntc_tr_table_path}"
+"${exec_file_path}" "--tr-table=${ntc_tr_table_path}"

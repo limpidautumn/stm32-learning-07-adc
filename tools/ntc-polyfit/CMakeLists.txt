@@ -31,8 +31,9 @@ find_package(Threads REQUIRED)
 # OpenMP for omp pragmas.
 find_package(OpenMP REQUIRED)
 
-# Fetch ETL.
 include(FetchContent)
+
+# Fetch ETL.
 FetchContent_Declare(
   etl
   GIT_REPOSITORY https://github.com/ETLCPP/etl.git
@@ -41,9 +42,21 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(etl)
 
+# Fetch spdlog.
+FetchContent_Declare(
+  spdlog
+  GIT_REPOSITORY https://github.com/gabime/spdlog.git
+  GIT_TAG v1.17.0
+  GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(spdlog)
+
 # Executable targets, source files, and include directories.
 add_executable(${PROJECT_NAME})
-target_sources(${PROJECT_NAME} PRIVATE src/main.cpp src/isv_calc.cpp)
+target_sources(
+  ${PROJECT_NAME}
+  PRIVATE src/main.cpp src/isv_calc.cpp src/args.cpp
+)
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
 # Require C++17.
@@ -90,5 +103,5 @@ target_link_options(
 # Link dependencies.
 target_link_libraries(
   ${PROJECT_NAME}
-  PRIVATE etl::etl Threads::Threads OpenMP::OpenMP_CXX
+  PRIVATE etl::etl Threads::Threads OpenMP::OpenMP_CXX spdlog::spdlog
 )

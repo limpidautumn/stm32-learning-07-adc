@@ -71,7 +71,7 @@ Testing/
 
 # --- Tool: ntc-polyfit ---
 
-# Fitted parameter results, error analysis, and visual charts.
+# Log files, fitted parameter results, error analysis, and visual charts.
 result/
 
 # ntc.hpp: Copied from the main project before running.

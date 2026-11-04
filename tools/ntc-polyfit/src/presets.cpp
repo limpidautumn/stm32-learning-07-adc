@@ -127,9 +127,10 @@ de::Config MakeConfig(const P& preset) {
   std::mt19937_64 rng(P::kSeed);
   std::vector<std::uint64_t> seeds(threads);
   for (auto& s : seeds) s = rng();
-  constexpr auto kNp = P::kTerms * P::kNpPerD;
-  const auto range = preset.InitRange();
-  return {threads, std::move(seeds), P::kTerms, P::kMaxG, P::kF, P::kCr, range};
+  return {threads,      std::move(seeds),
+          P::kNumTerms, P::kNumTerms * P::kNpPerD,
+          P::kMaxG,     P::kF,
+          P::kCr,       preset.InitRange()};
 }
 
 }  // namespace presets

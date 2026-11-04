@@ -1,26 +1,35 @@
-#include <algorithm>
 #include <filesystem>
-#include <iostream>
-#include <random>
-#include <stdexcept>
+#include <string>
 
-#include "de.hpp"
+#include "args.hpp"
 #include "fit.hpp"
-#include "isv_calc.hpp"
-#include "ntc.hpp"
+#include "spdlog/sinks/basic_file_sink.h"
+#include "spdlog/sinks/stdout_color_sinks.h"
+#include "spdlog/spdlog.h"
 
 namespace fs = std::filesystem;
 
 namespace {
 
-fs::path ParsePath(int argc, char* argv[]) {
-  if (argc != 2) throw std::invalid_argument("expected exactly one file path");
-  return fs::path{argv[1]};
+void InitLogger(const std::string& log_path) {
+  if (const auto dir = fs::path{log_path}.parent_path(); !dir.empty())
+    fs::create_directory(dir);
+
+  auto logger = log_path.empty()
+                    ? spdlog::stderr_color_st("ntc-polyfit")
+                    : spdlog::basic_logger_st("ntc-polyfit", log_path);
+  logger->set_pattern("[%Y-%m-%dT%H:%M:%S.%e%z] [%l] %v");
+  logger->flush_on(spdlog::level::info);
+  spdlog::set_default_logger(std::move(logger));
 }
 
 }  // namespace
 
 signed main(int argc, char* argv[]) {
-  auto tr_table_path = ParsePath(argc, argv);
+  const auto options = args::ParseArgs(argc, argv);
+  InitLogger(options.log_path);
+
+  const auto coeffs = fit::Fit();
+
   return 0;
 }
