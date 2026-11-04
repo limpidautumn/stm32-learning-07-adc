@@ -55,7 +55,7 @@ FetchContent_MakeAvailable(spdlog)
 add_executable(${PROJECT_NAME})
 target_sources(
   ${PROJECT_NAME}
-  PRIVATE src/main.cpp src/isv_calc.cpp src/args.cpp
+  PRIVATE src/main.cpp src/args.cpp src/fit.cpp src/isv_calc.cpp src/presets.cpp
 )
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
@@ -66,6 +66,8 @@ target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_17)
 target_compile_definitions(
   ${PROJECT_NAME}
   PRIVATE
+    # Tag this build as the NTC polynomial-fit target.
+    NTC_POLYFIT
     # ETL runtime checks + verbose diagnostics.
     "$<$<CONFIG:Debug>:ETL_THROW_EXCEPTIONS;ETL_VERBOSE_ERRORS;ETL_CHECK_PUSH_POP;ETL_CHECK_INDEX_OPERATOR;ETL_CHECK_EXTRA;ETL_DEBUG>"
     # libstdc++ debug mode: validates iterators and container preconditions.
@@ -78,8 +80,6 @@ target_compile_options(
   PRIVATE
     # General: Enable overflow wrap-around.
     -fwrapv
-    # General: Allow value-changing FP optimizations. Breaks IEEE-754 semantics.
-    -ffast-math
     # General: Enable warnings.
     "-Wall;-Wextra;-pedantic-errors"
     # Debug: strict warnings + ASan/UBSan.

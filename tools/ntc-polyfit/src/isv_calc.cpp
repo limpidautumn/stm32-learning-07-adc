@@ -16,31 +16,16 @@ namespace isv_calc {
 
 namespace {
 
-// Lookup table mapping ADC code to ideal sample value (m°C).
-class IsvLookup {
- public:
-  // Number of 12-bit ADC codes.
-  static constexpr std::size_t kSize = 4096;
-
-  // Loads an NTC temperature-resistance table and precomputes the lookup.
-  explicit IsvLookup(const std::filesystem::path& file_path);
-
-  // Returns ideal temperature in m°C for `code`.
-  std::int32_t operator[](std::uint16_t code) const noexcept {
-    return isv_table_[code];
-  }
-
- private:
-  std::array<std::int32_t, kSize> isv_table_;
-};
-
 constexpr double kPullUp = 1e4;  // 10kΩ pull-up
 
 struct Row {
   double t;     // temperature in °C
   double ln_r;  // ln(resistance) in ln(Ω)
 };
-bool operator<(const Row& a, const Row& b) { return a.ln_r < b.ln_r; }
+
+[[maybe_unused]] bool operator<(const Row& a, const Row& b) {
+  return a.ln_r < b.ln_r;
+}
 
 double Interpolate(const std::vector<Row>& table, double ln_r) {
   Row ip{0, ln_r};  // The row requiring interpolation
@@ -58,13 +43,15 @@ std::optional<IsvLookup> g_isv;
 
 }  // namespace
 
-IsvLookup::IsvLookup(const std::filesystem::path& file_path) {
+IsvLookup::IsvLookup(std::string_view file_path) {
+  std::filesystem::path file{file_path};
+
   // Read the temperature-resistance table for the NTC thermistor from a file.
   auto table = [&]() {
     std::vector<Row> tbl;
 
-    std::ifstream ifs(file_path);
-    if (!ifs) throw std::runtime_error("cannot open: " + file_path.string());
+    std::ifstream ifs(file);
+    if (!ifs) throw std::runtime_error("cannot open: " + file.string());
 
     std::string hdr;
     if (!std::getline(ifs, hdr)) throw std::runtime_error("missing header");
@@ -84,18 +71,18 @@ IsvLookup::IsvLookup(const std::filesystem::path& file_path) {
     const double d = std::clamp<double>(code, 1, kSize - 1);
     // a = d / 4096, a in (0,1), a = R / (R + 10k).
     const double ln_r = std::log(kPullUp * d / (kSize - d));
-    isv_table_[code] = Interpolate(table, ln_r) * 1e3;
+    table_[code] = Interpolate(table, ln_r) * 1e3;
   }
 }
 
-void LoadIsvLookup(const std::filesystem::path& file_path) {
+void IsvLookup::Load(std::string_view file_path) {
   static std::once_flag flag;
-  std::call_once(flag, [&]() { g_isv.emplace(file_path); });
+  std::call_once(flag, [&]() { g_isv = IsvLookup{file_path}; });
 }
 
-std::int32_t IdealSampleValues(std::uint16_t code) noexcept {
+const IsvLookup& IsvLookup::Instance() {
   assert(g_isv.has_value());
-  return (*g_isv)[code];
+  return *g_isv;
 }
 
 }  // namespace isv_calc

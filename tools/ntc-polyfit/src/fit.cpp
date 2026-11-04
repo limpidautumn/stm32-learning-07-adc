@@ -43,7 +43,7 @@ app::ntc_coeff::CoeffsStorage Fit() {
   coeffs_storage.ln.assign(ln_begin, ln_end);  // Copy Ln coefficients.
   const auto temp_begin = ln_end;
   const auto temp_end = joint_sol.end();
-  coeffs_storage.ln.assign(temp_begin, temp_end);  // Copy Temp coefficients.
+  coeffs_storage.temp.assign(temp_begin, temp_end);  // Copy Temp coefficients.
 
   spdlog::info("Fitting complete.");
   return coeffs_storage;

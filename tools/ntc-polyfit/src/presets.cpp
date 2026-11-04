@@ -1,9 +1,8 @@
-#pragma once
-
 #include "presets.hpp"
 
 #include <array>
 #include <cassert>
+#include <cstdint>
 #include <iterator>
 #include <limits>
 #include <random>
@@ -18,12 +17,19 @@ namespace presets {
 
 namespace {
 
-const auto kLnTable = []() {
-  std::array<double, 4096> t{};
+// Reference Ln values in Q56.
+const auto kLnRefQ56 = []() {
+  std::array<std::int64_t, 4096> t{};
   for (std::uint32_t x = 1; x <= 4095; ++x)
-    t[x] = 0x1p+24 * std::log(static_cast<double>(x));
+    t[x] = std::llround(0x1p+56 * std::log(static_cast<double>(x)));
   return t;
 }();
+
+// Q24 -> Q56 conversion scale.
+constexpr std::int64_t kQ24ToQ56Scale = std::int64_t{1} << 32;
+
+// Q56 -> Q24 conversion scale.
+constexpr double kQ56ToQ24Scale = 0x1p-32;
 
 constexpr de::Gene kMinGene = std::numeric_limits<de::Gene>::min();
 constexpr de::Gene kMaxGene = std::numeric_limits<de::Gene>::max();
@@ -66,14 +72,15 @@ std::vector<std::array<de::Gene, 2>> FitLn::InitRange() const {
 
 double FitLn::operator()(const de::Gene* ln_coeffs) const {
   app::ntc_coeff::Coeffs c{ln_coeffs, nullptr};
-  double worst = 0.0;
+  std::int64_t worst = 0;
 #pragma omp simd reduction(max : worst)
   for (std::uint32_t x = 1; x <= 4095; ++x) {
-    const double fitted_val = static_cast<double>(app::Ntc::LnQ24(c, x));
-    const double err = std::abs(fitted_val - kLnTable[x]);
-    worst = std::max(worst, err);
+    // const double fitted_val = static_cast<double>(app::Ntc::LnQ24(c, x));
+    // const double err = std::abs(fitted_val - kLnTable[x]);
+    const auto d = app::Ntc::LnQ24(c, x) * kQ24ToQ56Scale - kLnRefQ56[x];
+    worst = std::max(worst, std::abs(d));
   }
-  return worst;
+  return worst * kQ56ToQ24Scale;
 }
 
 FitTemp::FitTemp(const de::Gene* ln_coeffs) : ln_coeffs_(ln_coeffs) {}
@@ -84,12 +91,12 @@ std::vector<std::array<de::Gene, 2>> FitTemp::InitRange() const {
 
 double FitTemp::operator()(const de::Gene* temp_coeffs) const {
   app::ntc_coeff::Coeffs c{ln_coeffs_, temp_coeffs};
-  double worst = 0.0;
+  const auto& isv = isv_calc::IsvLookup::Instance();
+  std::int32_t worst = 0;
 #pragma omp simd reduction(max : worst)
   for (std::uint32_t x = 0; x < 4096; ++x) {
-    const double fitted_val = static_cast<double>(app::Ntc::Millidegrees(c, x));
-    const double err = std::abs(fitted_val - isv_calc::IdealSampleValues(x));
-    worst = std::max(worst, err);
+    const auto d = app::Ntc::Millidegrees(c, x) - isv[x];
+    worst = std::max(worst, std::abs(d));
   }
   return worst;
 }
@@ -111,12 +118,12 @@ double FitJoint::operator()(const de::Gene* coeffs) const {
   const de::Gene* const temp_coeffs = coeffs + kLnTerms;
 
   app::ntc_coeff::Coeffs c{ln_coeffs, temp_coeffs};
-  double worst = 0.0;
+  const auto& isv = isv_calc::IsvLookup::Instance();
+  std::int32_t worst = 0.0;
 #pragma omp simd reduction(max : worst)
   for (std::uint32_t x = 0; x < 4096; ++x) {
-    const double fitted_val = static_cast<double>(app::Ntc::Millidegrees(c, x));
-    const double err = std::abs(fitted_val - isv_calc::IdealSampleValues(x));
-    worst = std::max(worst, err);
+    const auto d = app::Ntc::Millidegrees(c, x) - isv[x];
+    worst = std::max(worst, std::abs(d));
   }
   return worst;
 }
@@ -132,5 +139,9 @@ de::Config MakeConfig(const P& preset) {
           P::kMaxG,     P::kF,
           P::kCr,       preset.InitRange()};
 }
+
+template de::Config MakeConfig<FitLn>(const FitLn&);
+template de::Config MakeConfig<FitTemp>(const FitTemp&);
+template de::Config MakeConfig<FitJoint>(const FitJoint&);
 
 }  // namespace presets
