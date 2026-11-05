@@ -25,6 +25,9 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
 endif()
 
+# libstdc++ debug mode: validates iterators and container preconditions.
+add_compile_definitions("$<$<CONFIG:Debug>:_GLIBCXX_DEBUG>")
+
 # Threads for std::thread.
 find_package(Threads REQUIRED)
 
@@ -70,8 +73,6 @@ target_compile_definitions(
     NTC_POLYFIT
     # ETL runtime checks + verbose diagnostics.
     "$<$<CONFIG:Debug>:ETL_THROW_EXCEPTIONS;ETL_VERBOSE_ERRORS;ETL_CHECK_PUSH_POP;ETL_CHECK_INDEX_OPERATOR;ETL_CHECK_EXTRA;ETL_DEBUG>"
-    # libstdc++ debug mode: validates iterators and container preconditions.
-    "$<$<CONFIG:Debug>:_GLIBCXX_DEBUG>"
 )
 
 # Compile options.
@@ -90,6 +91,8 @@ target_compile_options(
     "$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:GNU>>:-fopt-info-vec-missed>"
     # Release, Clang: Report unvectorized loops.
     "$<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:Clang>>:-Rpass-missed=loop-vectorize;-Rpass-analysis=loop-vectorize>"
+    # Debug: keep -Wpass-failed a warning despite -Werror.
+    "$<$<CONFIG:Debug>:-Wno-error=pass-failed>"
 )
 
 # Link options.

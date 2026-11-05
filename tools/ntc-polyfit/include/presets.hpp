@@ -8,17 +8,17 @@ namespace presets {
 
 // DE tuning shared by all presets; a preset may shadow any member.
 struct Preset {
-  static constexpr std::uint32_t kNpPerD = 6u;     // NP = D * kNpPerD
+  static constexpr std::uint32_t kNpPerD = 10u;    // NP = D * kNpPerD
   static constexpr std::uint32_t kMaxG = 10'000u;  // Generations
-  static constexpr double kF = 0.8;                // Differential weight
-  static constexpr double kCr = 0.9;               // Crossover rate
+  static constexpr double kF = 0.5;                // Differential weight
+  static constexpr double kCr = 0.5;               // Crossover rate
   static constexpr std::uint64_t kSeed = 42;       // Root seed
 };
 
 class FitLn : public Preset {
  public:
   // Number of coefficients in the target Ln polynomial.
-  static constexpr std::uint32_t kNumTerms = 7;
+  static constexpr std::uint32_t kNumTerms = 5;
 
   // The evaluation function used to calculate the maximum error.
   double operator()(const de::Gene* ln_coeffs) const;
@@ -65,16 +65,16 @@ class FitJoint : public Preset {
  private:
   // The initial population radius for Ln during joint fine-tuning.
   struct LnRadius {
-    static constexpr double kRel = 0x1p-6;     // Relative radius
-    static constexpr de::Gene kMin = 0;        // Minimum radius
-    static constexpr de::Gene kMax = 1 << 24;  // Maximum radius
+    static constexpr double kRel = 0x1p-12;    // Relative radius
+    static constexpr de::Gene kMin = 1 << 12;  // Minimum radius
+    static constexpr de::Gene kMax = 1 << 20;  // Maximum radius
   };
 
   // The initial population radius for Temp during joint fine-tuning.
   struct TempRadius {
-    static constexpr double kRel = 0x1p-6;     // Relative radius
-    static constexpr de::Gene kMin = 0;        // Minimum radius
-    static constexpr de::Gene kMax = 1 << 24;  // Maximum radius
+    static constexpr double kRel = 0x1p-12;    // Relative radius
+    static constexpr de::Gene kMin = 1 << 12;  // Minimum radius
+    static constexpr de::Gene kMax = 1 << 20;  // Maximum radius
   };
 
   const de::Gene* const ln_coeffs_;
