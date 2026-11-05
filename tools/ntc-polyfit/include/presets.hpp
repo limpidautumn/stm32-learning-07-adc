@@ -4,6 +4,10 @@
 
 #include "de.hpp"
 
+namespace app::ntc_coeff {
+struct Coeffs;
+}
+
 namespace presets {
 
 // DE tuning shared by all presets; a preset may shadow any member.
@@ -45,6 +49,9 @@ class FitTemp : public Preset {
   const de::Gene* const ln_coeffs_;
 };
 
+// If true, skips the FitJoint fine-tuning step.
+constexpr bool kSkipFitJoint = true;
+
 class FitJoint : public Preset {
  private:
   static constexpr std::uint32_t kLnTerms = FitLn::kNumTerms;
@@ -80,6 +87,13 @@ class FitJoint : public Preset {
   const de::Gene* const ln_coeffs_;
   const de::Gene* const temp_coeffs_;
 };
+
+// Returns max |LnQ24(x) - 2^24 ln x| over x in [1, 4095], in Q24 LSB.
+double MaxLnError(const app::ntc_coeff::Coeffs& coeffs);
+
+// Returns max |T - T_ideal| over all 12-bit ADC codes, in m°C.
+// Requires isv_calc::IsvLookup::Load() to have been called.
+double MaxTempError(const app::ntc_coeff::Coeffs& coeffs);
 
 // Builds the DE configuration from a preset.
 template <class P>

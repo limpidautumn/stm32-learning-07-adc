@@ -54,11 +54,26 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(spdlog)
 
+# Fetch fmt.
+FetchContent_Declare(
+  fmt
+  GIT_REPOSITORY git@github.com:fmtlib/fmt.git
+  GIT_TAG 12.2.0
+  GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(fmt)
+
 # Executable targets, source files, and include directories.
 add_executable(${PROJECT_NAME})
 target_sources(
   ${PROJECT_NAME}
-  PRIVATE src/main.cpp src/args.cpp src/fit.cpp src/isv_calc.cpp src/presets.cpp
+  PRIVATE
+    src/main.cpp
+    src/args.cpp
+    src/fit.cpp
+    src/isv_calc.cpp
+    src/output.cpp
+    src/presets.cpp
 )
 target_include_directories(${PROJECT_NAME} PRIVATE include)
 
@@ -106,5 +121,5 @@ target_link_options(
 # Link dependencies.
 target_link_libraries(
   ${PROJECT_NAME}
-  PRIVATE etl::etl Threads::Threads OpenMP::OpenMP_CXX spdlog::spdlog
+  PRIVATE etl::etl Threads::Threads OpenMP::OpenMP_CXX spdlog::spdlog fmt::fmt
 )

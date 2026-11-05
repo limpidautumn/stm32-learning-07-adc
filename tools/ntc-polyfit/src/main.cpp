@@ -4,6 +4,7 @@
 #include "args.hpp"
 #include "fit.hpp"
 #include "isv_calc.hpp"
+#include "output.hpp"
 #include "spdlog/sinks/basic_file_sink.h"
 #include "spdlog/sinks/stdout_color_sinks.h"
 #include "spdlog/spdlog.h"
@@ -30,8 +31,7 @@ signed main(int argc, char* argv[]) {
   const auto options = args::ParseArgs(argc, argv);
   InitLogger(options.log_path);
   isv_calc::IsvLookup::Load(options.tr_table_path);
-
   const auto coeffs = fit::Fit();
-
+  output::CreateNtcCoeffHeaderFile(options.output_header_path, coeffs);
   return 0;
 }

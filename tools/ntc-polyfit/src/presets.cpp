@@ -66,21 +66,33 @@ void append(std::vector<T>& a, std::vector<T>&& b) {
 
 }  // namespace
 
+double MaxLnError(const app::ntc_coeff::Coeffs& coeffs) {
+  std::int64_t worst = 0;
+#pragma omp simd reduction(max : worst)
+  for (std::uint32_t x = 1; x <= 4095; ++x) {
+    const auto d = app::Ntc::LnQ24(coeffs, x) * kQ24ToQ56Scale - kLnRefQ56[x];
+    worst = std::max(worst, std::abs(d));
+  }
+  return worst * kQ56ToQ24Scale;
+}
+
+double MaxTempError(const app::ntc_coeff::Coeffs& coeffs) {
+  const auto& isv = isv_calc::IsvLookup::Instance();
+  std::int32_t worst = 0;
+#pragma omp simd reduction(max : worst)
+  for (std::uint32_t x = 0; x < isv_calc::IsvLookup::kSize; ++x) {
+    const auto d = app::Ntc::Millidegrees(coeffs, x) - isv[x];
+    worst = std::max(worst, std::abs(d));
+  }
+  return worst;
+}
+
 std::vector<std::array<de::Gene, 2>> FitLn::InitRange() const {
   return FullRange(kNumTerms);
 }
 
 double FitLn::operator()(const de::Gene* ln_coeffs) const {
-  app::ntc_coeff::Coeffs c{ln_coeffs, nullptr};
-  std::int64_t worst = 0;
-#pragma omp simd reduction(max : worst)
-  for (std::uint32_t x = 1; x <= 4095; ++x) {
-    // const double fitted_val = static_cast<double>(app::Ntc::LnQ24(c, x));
-    // const double err = std::abs(fitted_val - kLnTable[x]);
-    const auto d = app::Ntc::LnQ24(c, x) * kQ24ToQ56Scale - kLnRefQ56[x];
-    worst = std::max(worst, std::abs(d));
-  }
-  return worst * kQ56ToQ24Scale;
+  return MaxLnError({ln_coeffs, nullptr});
 }
 
 FitTemp::FitTemp(const de::Gene* ln_coeffs) : ln_coeffs_(ln_coeffs) {}
@@ -90,15 +102,7 @@ std::vector<std::array<de::Gene, 2>> FitTemp::InitRange() const {
 }
 
 double FitTemp::operator()(const de::Gene* temp_coeffs) const {
-  app::ntc_coeff::Coeffs c{ln_coeffs_, temp_coeffs};
-  const auto& isv = isv_calc::IsvLookup::Instance();
-  std::int32_t worst = 0;
-#pragma omp simd reduction(max : worst)
-  for (std::uint32_t x = 0; x < 4096; ++x) {
-    const auto d = app::Ntc::Millidegrees(c, x) - isv[x];
-    worst = std::max(worst, std::abs(d));
-  }
-  return worst;
+  return MaxTempError({ln_coeffs_, temp_coeffs});
 }
 
 FitJoint::FitJoint(const de::Gene* ln_coeffs, const de::Gene* temp_coeffs)
@@ -112,20 +116,8 @@ std::vector<std::array<de::Gene, 2>> FitJoint::InitRange() const {
 }
 
 double FitJoint::operator()(const de::Gene* coeffs) const {
-  // [0, kLnTerms) -> ln_coeffs
-  const de::Gene* const ln_coeffs = coeffs;
-  // [kLnTerms, kLnTerms + kTempTerms) -> temp_coeffs
-  const de::Gene* const temp_coeffs = coeffs + kLnTerms;
-
-  app::ntc_coeff::Coeffs c{ln_coeffs, temp_coeffs};
-  const auto& isv = isv_calc::IsvLookup::Instance();
-  std::int32_t worst = 0.0;
-#pragma omp simd reduction(max : worst)
-  for (std::uint32_t x = 0; x < 4096; ++x) {
-    const auto d = app::Ntc::Millidegrees(c, x) - isv[x];
-    worst = std::max(worst, std::abs(d));
-  }
-  return worst;
+  // Layout: [Ln coefficients | Temp coefficients].
+  return MaxTempError({coeffs, coeffs + kLnTerms});
 }
 
 template <class P>

@@ -9,7 +9,8 @@ namespace args {
 
 namespace {
 
-constexpr char kUsage[] = "usage: ntc-polyfit --tr-table=<path> [--log=<path>]";
+constexpr char kUsage[] =
+    "usage: ntc-polyfit --tr-table=<path> --out-header=<path> [--log=<path>]";
 
 std::optional<std::string> GetArg(int argc, const char* const argv[],
                                   std::string_view name) {
@@ -32,9 +33,10 @@ std::optional<std::string> GetArg(int argc, const char* const argv[],
 
 Options ParseArgs(int argc, char* argv[]) {
   auto table = args::GetArg(argc, argv, "tr-table");
-  if (!table) throw std::invalid_argument(kUsage);
-  auto log_path = args::GetArg(argc, argv, "log");
-  return {*table, log_path.value_or("")};
+  auto header = args::GetArg(argc, argv, "out-header");
+  if (!table || !header) throw std::invalid_argument(kUsage);
+  auto log = args::GetArg(argc, argv, "log");
+  return {*table, *header, log.value_or("")};
 }
 
 }  // namespace args
