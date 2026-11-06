@@ -24,7 +24,7 @@ Commit [0ec1cf2](https://github.com/limpidautumn/stm32-learning-07-adc/tree/0ec1
 
 使 ADC2 工作在连续转换模式，每隔 50ms 通过 UART2 报告通道 5 的采样值及换算后的电压。
 
-### 2. 多路扫描与 DMA
+### 3. 多路扫描与 DMA
 
 Commit [465b872](https://github.com/limpidautumn/stm32-learning-07-adc/tree/465b8727b2f1a05729a3ed84416fe3bac6412d67).
 
@@ -36,10 +36,10 @@ Commit [465b872](https://github.com/limpidautumn/stm32-learning-07-adc/tree/465b
 
 构建 DMA 驱动的 ADC 抽象层：对 DMA 设计 ping-pong 缓冲区，捕获半传输完成和传输完成中断；对外展示稳定快照。
 
-### 3. NTC 多项式拟合
+### 4. NTC 多项式拟合
 Commit [4a01427](https://github.com/limpidautumn/stm32-learning-07-adc/tree/4a0142713d52b9e84d08eacadc67786bd845c46a).
 
-新增 [Core/Inc/ntc.cpp](Core/Inc/ntc.hpp)，使用定点精度的两级 Horner 多项式递推，通过采样到的 ADC 码计算 NTC 电阻的对应温度。具体原理见 [docs/ntc.zh.md](docs/ntc.zh.md)。
+新增 [Core/Inc/ntc.hpp](Core/Inc/ntc.hpp)，使用定点精度的两级 Horner 多项式递推，通过采样到的 ADC 码计算 NTC 电阻的对应温度。具体原理见 [docs/ntc.zh.md](docs/ntc.zh.md)。
 
 无浮点数，无除法运算，资源占用极小。使用理想 NTC 电阻与 SAR ADC 时，在 -10°C 至 50°C 范围内，端到端误差不超过 ±0.035°C。
 
